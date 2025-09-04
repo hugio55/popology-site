@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Video Mask</title>
+</head>
+<body>
+    <canvas id="canvas" width="1920" height="1080"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Fill with black background
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw white rounded rectangle (this will be visible area)
+        ctx.fillStyle = 'white';
+        ctx.beginPath();
+        ctx.roundRect(60, 60, canvas.width - 120, canvas.height - 120, 80);
+        ctx.fill();
+        
+        // Download as PNG
+        canvas.toBlob(function(blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'video-mask.png';
+            document.body.appendChild(a);
+            // a.click();
+            console.log('Save this canvas as video-mask.png in the stuff folder');
+        });
+    </script>
+    <p>Right-click the canvas and save as "video-mask.png" in the stuff folder</p>
+</body>
+</html>

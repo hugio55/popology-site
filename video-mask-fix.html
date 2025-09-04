@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cross-Platform Video Mask Solutions</title>
+    <style>
+        body {
+            background: #1b1c1b;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 40px;
+        }
+
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            margin: 40px 0 20px;
+            color: #7bd6f5;
+        }
+
+        .video-wrapper {
+            width: 100%;
+            max-width: 640px;
+            margin: 20px auto;
+        }
+
+        /* Method 1: Pure CSS with overflow hidden (Most Compatible) */
+        .method1-container {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #000;
+            /* Force hardware acceleration */
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            will-change: transform;
+            /* Ensure clean edges */
+            -webkit-backface-visibility: hidden;
+            -moz-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
+        }
+
+        .method1-container video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        /* Method 2: CSS Clip-Path (Modern browsers) */
+        .method2-container {
+            position: relative;
+            clip-path: inset(0 round 24px);
+            -webkit-clip-path: inset(0 round 24px);
+        }
+
+        .method2-container video {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Method 3: SVG Mask (Best cross-browser) */
+        .method3-container {
+            position: relative;
+            -webkit-mask-image: url(#roundedCorners);
+            mask-image: url(#roundedCorners);
+            -webkit-mask-size: 100% 100%;
+            mask-size: 100% 100%;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+        }
+
+        .method3-container video {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Method 4: Container with pseudo-element overlay */
+        .method4-container {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .method4-container::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border: 2px solid #1b1c1b;
+            border-radius: 24px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .method4-container video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Method 5: Safari-specific fix with webkit prefix */
+        @supports (-webkit-backdrop-filter: none) {
+            .safari-fix-container {
+                position: relative;
+                border-radius: 24px;
+                overflow: hidden;
+                -webkit-mask-image: -webkit-radial-gradient(white, black);
+                mask-image: radial-gradient(white, black);
+            }
+        }
+
+        /* Method 6: Ultimate cross-platform solution */
+        .cross-platform-container {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            /* Safari fix */
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
+            /* Force GPU acceleration */
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            /* Ensure clean rendering */
+            will-change: transform;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            /* Isolation for better compositing */
+            isolation: isolate;
+        }
+
+        .cross-platform-container video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            /* Reset any transforms */
+            transform: none;
+            /* Ensure video is below mask */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Add subtle shadow for depth */
+        .cross-platform-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            box-shadow: 
+                inset 0 1px 0 rgba(255,255,255,0.1),
+                inset 0 -1px 0 rgba(0,0,0,0.2);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .info {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .success { background: rgba(0,255,0,0.1); }
+        .warning { background: rgba(255,255,0,0.1); }
+    </style>
+</head>
+<body>
+    <!-- SVG Definitions for Method 3 -->
+    <svg width="0" height="0" style="position: absolute;">
+        <defs>
+            <mask id="roundedCorners">
+                <rect x="0" y="0" width="100%" height="100%" rx="24" ry="24" fill="white"/>
+            </mask>
+            <clipPath id="roundedClip">
+                <rect x="0" y="0" width="100%" height="100%" rx="24" ry="24"/>
+            </clipPath>
+        </defs>
+    </svg>
+
+    <div class="demo-container">
+        <h1>Cross-Platform Video Rounded Corners Solutions</h1>
+        
+        <h2>Method 6: Ultimate Cross-Platform Solution (RECOMMENDED)</h2>
+        <div class="info success">✅ Works on: Chrome, Firefox, Safari (Mac), Edge, Mobile browsers</div>
+        <div class="video-wrapper">
+            <div class="cross-platform-container">
+                <video autoplay muted loop playsinline>
+                    <source src="./stuff/webm%20video%202.webm" type="video/webm">
+                    <source src="./stuff/cast%203.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <h2>Implementation Code for Your Site:</h2>
+        <pre style="background: #2a2a2a; padding: 20px; border-radius: 8px; overflow-x: auto;">
+/* Add this CSS to replace your current video styling */
+.video-container {
+    position: relative;
+    width: 100%;
+    max-width: 1289px;
+    aspect-ratio: 16/9;
+    margin: 0 auto;
+    border-radius: 24px;
+    overflow: hidden;
+    
+    /* Critical Safari/Mac fixes */
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+    mask-image: radial-gradient(white, black);
+    
+    /* Force GPU acceleration */
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    
+    /* Ensure clean rendering */
+    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    
+    /* Better compositing */
+    isolation: isolate;
+}
+
+.video-container video,
+.video-container canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    position: relative;
+    z-index: 1;
+}
+
+/* Optional: Add subtle border for definition */
+.video-container::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+    pointer-events: none;
+    z-index: 2;
+}
+        </pre>
+
+        <h2>JavaScript Alternative (if CSS fails):</h2>
+        <pre style="background: #2a2a2a; padding: 20px; border-radius: 8px; overflow-x: auto;">
+// Detect Safari/Mac and apply specific fix
+function applyVideoMaskFix() {
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+    
+    if (isSafari || isMac) {
+        const videoContainers = document.querySelectorAll('.video-container');
+        videoContainers.forEach(container => {
+            // Apply Safari-specific fixes
+            container.style.webkitMaskImage = '-webkit-radial-gradient(white, black)';
+            container.style.transform = 'translateZ(0)';
+            container.style.webkitTransform = 'translateZ(0)';
+            
+            // If still not working, use canvas fallback
+            const video = container.querySelector('video');
+            if (video && !container.querySelector('canvas')) {
+                createCanvasRoundedVideo(video, container, 24);
+            }
+        });
+    }
+}
+
+// Canvas fallback for stubborn cases
+function createCanvasRoundedVideo(video, container, radius) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    canvas.width = video.videoWidth || 1280;
+    canvas.height = video.videoHeight || 720;
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.borderRadius = radius + 'px';
+    
+    video.style.display = 'none';
+    container.appendChild(canvas);
+    
+    function draw() {
+        if (video.paused || video.ended) return;
+        
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Create rounded rectangle
+        ctx.beginPath();
+        ctx.roundRect(0, 0, canvas.width, canvas.height, radius);
+        ctx.clip();
+        
+        // Draw video
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        requestAnimationFrame(draw);
+    }
+    
+    video.addEventListener('play', draw);
+    if (!video.paused) draw();
+}
+
+// Apply fix on load
+document.addEventListener('DOMContentLoaded', applyVideoMaskFix);
+        </pre>
+    </div>
+</body>
+</html>
